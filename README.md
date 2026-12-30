@@ -2,18 +2,6 @@
 
 Object detection models for [Frigate](https://frigate.video). Every release becomes an image with two files, `/model.onnx` and `/labels.txt`, which Frigate mounts as a read-only volume.
 
-## Publish a model
-
-Create a release with both files. The tag is the version, and the workflow pushes the image under the same tag:
-
-```sh
-gh release create 1.1.0 model.onnx labels.txt --repo gucio1200/frigate-models --title 1.1.0 --notes "What changed"
-```
-
-- New weights with the same input size and labels: raise the middle number.
-- Another input size, model type or label list: raise the first number, because Frigate's `config.yml` has to change too.
-- The last number is always 0. Renovate may merge patch updates without asking, and a new model should wait for a review.
-
 ## Use it
 
 Volume in the app-template chart:
