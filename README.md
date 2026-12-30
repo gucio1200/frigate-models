@@ -34,3 +34,7 @@ model:
   path: /model/model.onnx
   labelmap_path: /model/labels.txt
 ```
+
+## License
+
+A model keeps the license of the model it was exported or trained from, and its release notes name that source. Release 1.0.0 comes from [YOLOv9](https://github.com/WongKinYiu/yolov9), so this repository is under GPL-3.0, see [LICENSE](LICENSE).
