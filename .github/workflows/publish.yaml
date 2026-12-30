@@ -1,0 +1,45 @@
+---
+name: Publish Image
+
+on:
+  release:
+    types:
+      - published
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish Image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      VERSION: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Check Version
+        run: |
+          if ! [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.0$ ]]; then
+            echo "::error::The release tag must look like 1.2.0"
+            exit 1
+          fi
+
+      - name: Download Model Files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${VERSION}" --repo "${GITHUB_REPOSITORY}" --dir model --pattern model.onnx --pattern labels.txt
+
+      - name: Log In To GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "${GH_TOKEN}" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+
+      - name: Build And Push
+        run: |
+          printf 'FROM scratch\nCOPY model.onnx labels.txt /\n' > Dockerfile
+          docker buildx build --push --provenance=false \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.version=${VERSION}" \
+            --tag "${IMAGE}:${VERSION}" --file Dockerfile model
