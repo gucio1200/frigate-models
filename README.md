@@ -37,4 +37,7 @@ model:
 
 ## License
 
-A model keeps the license of the model it was exported or trained from, and its release notes name that source. Release 1.0.0 comes from [YOLOv9](https://github.com/WongKinYiu/yolov9), so this repository is under GPL-3.0, see [LICENSE](LICENSE).
+A model keeps the license of the model it was exported or trained from, and its release notes name that source.
+
+- 1.1.0 is trained from [YOLO26](https://github.com/ultralytics/ultralytics), so this repository is under AGPL-3.0, see [LICENSE](LICENSE).
+- 1.0.0 is exported from [YOLOv9](https://github.com/WongKinYiu/yolov9), which is under GPL-3.0.
