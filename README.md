@@ -12,7 +12,7 @@ persistence:
     type: image
     image:
       repository: ghcr.io/gucio1200/frigate-models
-      tag: 1.3.0
+      tag: 1.4.0
 ```
 
 Frigate `config.yml`:
@@ -31,19 +31,20 @@ model:
 docker run --rm --gpus all --ipc=host -v "$PWD:/work" -w /work ultralytics/ultralytics:8.4.265 python train.py yolo26s.pt 20
 ```
 
+- 1.4.0: sixteen short rounds of 3 to 8 epochs from 1.3.0, with `lr0` going down from 0.003 to 0.001. After most rounds the new weights were averaged with the ones before. Most rounds added pictures of one kind of mistake: 1,900 wide regions with black below the picture (what Frigate sends when a lot moves at once), 1,700 animals only 12 to 36 pixels high, 1,400 people far away and things that look like animals, 3,100 children and prams (partly cut out of COCO with the masks of COCO and LVIS), 600 garden chairs in the sun. At the end the bias of cat was lowered by 0.35, because the model was too eager to use this name.
 - 1.3.0: 8 more epochs with `lr0=0.003`, from a 1.2.0 that had never seen the test pictures.
 - 1.2.0: 8 more epochs from the `model.pt` of 1.1.0.
 - 1.1.0: two rounds, 20 epochs from `yolo26s.pt`, then 15 from `model.pt` with the other seasons and the pasted pictures added.
-- Labels: drafted by Grounding DINO, YOLO26x and YOLO11x. Every disputed one was checked by eye, and unclear spots were painted grey.
+- Labels: drafted by Grounding DINO, YOLO26x and YOLO11x. Every disputed one was checked by eye, and unclear spots were painted grey. For 1.4.0 the model also searched its own training pictures for objects without a label: about 1,100 cars, 260 dogs, 90 people and 14 cats were added.
 - Hard pictures were repeated. The camera pictures are private.
-- Since 1.3.0 a new version must pass a fixed set of 526 pictures that no training may use.
+- Since 1.3.0 a new version must pass a fixed set of 526 pictures that no training may use, since 1.4.0 also 6,830 cut-outs that show the mistakes above.
 
-| Pictures | 1.1.0 | 1.2.0 | 1.3.0 |
-| --- | --- | --- | --- |
-| Frigate events, empty scenes, moments when Frigate lost an object | about 14,000 | 15,872 | 15,960 |
-| Frames from continuous recordings | | 16,959 | 50,882 |
-| Made by pasting cut-outs on empty scenes | 2,749 | 2,749 | 17,458 |
-| COCO | 6,177 | 6,177 | 6,177 |
+| Pictures | 1.1.0 | 1.2.0 | 1.3.0 | 1.4.0 |
+| --- | --- | --- | --- | --- |
+| Frigate events, empty scenes, moments when Frigate lost an object | about 14,000 | 15,872 | 15,960 | 15,740 |
+| Frames from continuous recordings | | 16,959 | 50,882 | 62,571 |
+| Made by pasting cut-outs on empty scenes | 2,749 | 2,749 | 17,458 | 30,511 |
+| COCO | 6,177 | 6,177 | 6,177 | 9,378 |
 
 ## License
 
